@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/events/{event}/questions/{question}', [QuestionController::class, 'destroy'])->name('events.questions.destroy');
 
             Route::get('/requests', [AchievementRequestController::class, 'index'])->name('requests.index');
+            Route::put('/requests/{achievement}', [AchievementRequestController::class, 'update'])->name('requests.update');
             Route::post('/requests/{achievement}/accept', [AchievementRequestController::class, 'accept'])->name('requests.accept');
             Route::post('/requests/{achievement}/reject', [AchievementRequestController::class, 'reject'])->name('requests.reject');
             Route::get('/achievements/{achievement}/proof', [AchievementRequestController::class, 'proof'])->name('achievements.proof');

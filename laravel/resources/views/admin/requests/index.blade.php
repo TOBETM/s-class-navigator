@@ -140,6 +140,65 @@
                     </form>
                 </div>
             @endif
+
+            @php $editErrors = $errors->getBag('edit'.$achievement->id); @endphp
+            <details style="margin-top:16px" @if ($editErrors->any()) open @endif>
+                <summary class="btn">Edit</summary>
+                <form method="POST" action="{{ route('admin.requests.update', $achievement) }}" style="margin-top:12px">
+                    @csrf
+                    @method('PUT')
+
+                    @foreach ($editErrors->all() as $message)
+                        <div class="form-err" role="alert">{{ $message }}</div>
+                    @endforeach
+
+                    <div class="grid two">
+                        <label>Tipe &amp; Status
+                            <select name="type_status" required>
+                                @foreach (\App\Domain\Achievement\AchievementFields::all() as $type => $def)
+                                    <optgroup label="{{ $def['label'] }}">
+                                        @foreach ($def['statuses'] as $status)
+                                            <option value="{{ $type }}|{{ $status }}" @selected($achievement->type === $type && $achievement->status === $status)>
+                                                {{ $def['label'] }}: {{ $status }}
+                                            </option>
+                                        @endforeach
+                                    </optgroup>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>Skala (diabaikan untuk Product)
+                            <select name="scale">
+                                <option value="">-</option>
+                                @foreach (\App\Domain\Achievement\AchievementFields::SCALES as $scale)
+                                    <option value="{{ $scale }}" @selected($achievement->scale === $scale)>{{ $scale }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>Nama / Judul
+                            <input type="text" name="name" maxlength="120" required value="{{ $achievement->name }}">
+                        </label>
+                        <label>{{ $fields['sub'] }}
+                            <input type="text" name="sub" maxlength="255" value="{{ $achievement->sub }}">
+                        </label>
+                        <label>Website
+                            <input type="url" name="web_url" maxlength="255" value="{{ $achievement->web_url }}">
+                        </label>
+                        @if ($achievement->state === 'accepted')
+                            <label>Poin
+                                <input type="number" name="points" min="0" max="500" required value="{{ $achievement->points }}">
+                            </label>
+                        @endif
+                    </div>
+
+                    @if ($achievement->state !== 'pending')
+                        <label>Catatan Admin
+                            <textarea name="note" rows="2" required>{{ $achievement->note }}</textarea>
+                        </label>
+                    @endif
+
+                    <button type="submit" class="btn primary mt-10">Simpan Perubahan</button>
+                </form>
+            </details>
         </article>
     @empty
         <div class="card empty">Tidak ada request {{ $tab }}.</div>
