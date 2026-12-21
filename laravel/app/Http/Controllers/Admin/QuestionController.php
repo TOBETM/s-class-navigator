@@ -58,6 +58,30 @@ class QuestionController extends Controller
             ->with('status', 'Soal ditambahkan.');
     }
 
+    public function shuffle(TrainingEvent $event): RedirectResponse
+    {
+        $questions = $event->questions()->orderBy('position')->get();
+
+        if ($questions->count() < 2) {
+            return back()->with('status', 'Minimal 2 soal untuk di-shuffle.');
+        }
+
+        $oldOrder = $questions->pluck('id')->all();
+
+        // Ulangi sampai urutannya benar-benar berubah.
+        do {
+            $shuffled = $questions->shuffle()->values();
+        } while ($shuffled->pluck('id')->all() === $oldOrder);
+
+        foreach ($shuffled as $index => $question) {
+            $question->update(['position' => $index + 1]);
+        }
+
+        return redirect()
+            ->route('admin.events.show', $event)
+            ->with('status', 'Urutan soal diacak.');
+    }
+
     public function destroy(TrainingEvent $event, EventQuestion $question): RedirectResponse
     {
         abort_unless((int) $question->event_id === (int) $event->id, 404);

@@ -64,14 +64,13 @@ class TrainingController extends Controller
             : null;
 
         $questions = $event->questions()->orderBy('position')->get();
-        $shuffled = QuestionShuffle::order(
-            $questions->map(fn (EventQuestion $q) => [
+        // Urutan mengikuti posisi yang diatur admin (tombol Shuffle Soal).
+            $shuffled = $questions->map(fn (EventQuestion $q) => [
                 'id' => $q->id,
                 'text' => $q->text,
                 'options' => $q->options,
                 'correct_index' => $q->correct_index,
-            ])->all()
-        );
+            ])->all();
 
         $canClockIn = $attendance === null && $event->clock_in_open;
         $canTakePre = $attendance !== null && $attendance->pre_submitted_at === null && $questions->isNotEmpty();

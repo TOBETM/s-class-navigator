@@ -55,6 +55,12 @@
             Soal Pre-Test / Post-Test
             <span class="badge" style="margin-left:6px">{{ $event->questions->count() }} soal</span>
         </h2>
+        @if ($event->questions->count() > 1)
+            <form method="POST" action="{{ route('admin.events.questions.shuffle', $event) }}" style="margin-left:auto;margin-right:8px">
+                @csrf
+                <button type="submit" class="btn sm">Shuffle Soal</button>
+            </form>
+        @endif
         <button type="button"
                 onclick="document.getElementById('add-question').hidden = !document.getElementById('add-question').hidden"
                 class="btn primary sm">

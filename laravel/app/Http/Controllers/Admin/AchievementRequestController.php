@@ -9,6 +9,7 @@ use App\Models\Achievement;
 use App\Models\Angkatan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AchievementRequestController extends Controller
@@ -105,6 +106,46 @@ class AchievementRequestController extends Controller
         ]);
 
         return back()->with('status', 'Achievement ditolak.');
+    }
+
+    public function update(Request $request, Achievement $achievement): RedirectResponse
+    {
+        $bag = 'edit'.$achievement->id;
+        [$type, $status] = array_pad(explode('|', $request->string('type_status')->toString(), 2), 2, '');
+        $request->merge(['type' => $type, 'status' => $status]);
+
+        $data = $request->validateWithBag($bag, [
+            'type' => ['required', Rule::in(AchievementFields::TYPES)],
+            'status' => ['required', Rule::in(AchievementFields::for($type)['statuses'])],
+            'name' => ['required', 'string', 'max:120'],
+            'sub' => ['nullable', 'string', 'max:255'],
+            'web_url' => ['nullable', 'max:255', 'url:http,https'],
+            'scale' => [
+                Rule::requiredIf(AchievementFields::hasScale($type)),
+                'nullable',
+                Rule::in(AchievementFields::SCALES),
+            ],
+        ]);
+
+        if (! AchievementFields::hasScale($type)) {
+            $data['scale'] = null;
+        }
+
+        // Poin dan catatan hanya bisa diubah setelah request direview.
+        if ($achievement->state === 'accepted') {
+            $data += $request->validateWithBag($bag, [
+                'points' => ['required', 'integer', 'between:0,500'],
+                'note' => ['required', 'string', 'max:1000'],
+            ]);
+        } elseif ($achievement->state === 'rejected') {
+            $data += $request->validateWithBag($bag, [
+                'note' => ['required', 'string', 'max:1000'],
+            ]);
+        }
+
+        $achievement->update($data);
+
+        return back()->with('status', 'Achievement diperbarui.');
     }
 
     public function proof(Achievement $achievement)
