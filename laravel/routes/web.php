@@ -87,6 +87,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/events/{event}/clock-in', [EventController::class, 'toggleClockIn'])->name('events.clock-in');
             Route::post('/events/{event}/clock-out', [EventController::class, 'toggleClockOut'])->name('events.clock-out');
             Route::post('/events/{event}/questions', [QuestionController::class, 'store'])->name('events.questions.store');
+            Route::post('/events/{event}/questions/shuffle', [QuestionController::class, 'shuffle'])->name('events.questions.shuffle');
             Route::delete('/events/{event}/questions/{question}', [QuestionController::class, 'destroy'])->name('events.questions.destroy');
 
             Route::get('/requests', [AchievementRequestController::class, 'index'])->name('requests.index');
