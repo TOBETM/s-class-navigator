@@ -9,12 +9,12 @@ Built with **Laravel 13** + **PostgreSQL** (SQLite also works), server-side sess
 ## Features
 
 ### Admin
-- **Achievement Summary** — KPI cards, capaian breakdown, pending queue, student/club rankings, CSV export
+- **Achievement Summary** — KPI cards, capaian breakdown, pending queue, student/club rankings, Excel export
 - **Angkatan & Club** — master data scoped per cohort; duplicate-name checks; cascade-delete warnings with affected counts
 - **Users** — single create/edit, password reset (back to NIM + forced change), bulk CSV-style line import (all-or-nothing)
 - **Event Training** — schedule events; toggle Clock In / Clock Out; manage quiz questions (4 options, one correct)
 - **Achievement Request** — accept/reject with suggested points; **any point override or reject requires a non-empty note**
-- **Attendance** — per-student averages and detail; CSV export
+- **Attendance** — per-student averages and detail; Excel export
 
 ### Student
 - **Home** — personal points & rank, Top 10, club ranking, upcoming training
@@ -220,7 +220,7 @@ npm run build
 php artisan test                         # PHPUnit (skeleton examples included)
 ```
 
-Manual smoke: log in as each role, open every nav page, toggle theme, export CSVs, run the training clock-in → pre-test → clock-out → post-test → feedback flow.
+Manual smoke: log in as each role, open every nav page, toggle theme, export Excel files, run the training clock-in → pre-test → clock-out → post-test → feedback flow.
 
 ---
 

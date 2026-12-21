@@ -8,6 +8,7 @@ use App\Models\Angkatan;
 use App\Models\EventAttendance;
 use App\Models\TrainingEvent;
 use App\Models\User;
+use App\Support\XlsxExport;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -51,30 +52,24 @@ class AttendanceController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $angkatanId = $request->integer('angkatan_id') ?: null;
-        $rows = AttendanceSummary::rows($angkatanId);
+        $rows = AttendanceSummary::rows($angkatanId)->map(static function (array $row): array {
+            $u = $row['user'];
 
-        $filename = 'attendance-'.now()->format('Ymd-His').'.csv';
+            return [
+                $u->nim,
+                $u->name,
+                $u->club?->name ?? '—',
+                $row['attended'],
+                $row['due'],
+                $row['avg_pre'] ?? '',
+                $row['avg_post'] ?? '',
+            ];
+        });
 
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['NIM', 'Nama', 'Club', 'Event Diikuti', 'Event Wajib', 'Avg Pre', 'Avg Post']);
-
-            foreach ($rows as $row) {
-                $u = $row['user'];
-                fputcsv($out, [
-                    $u->nim,
-                    $u->name,
-                    $u->club?->name ?? '—',
-                    $row['attended'],
-                    $row['due'],
-                    $row['avg_pre'] ?? '',
-                    $row['avg_post'] ?? '',
-                ]);
-            }
-
-            fclose($out);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return XlsxExport::download(
+            'attendance-'.now()->format('Ymd-His').'.xlsx',
+            ['NIM', 'Nama', 'Club', 'Event Diikuti', 'Event Wajib', 'Avg Pre', 'Avg Post'],
+            $rows,
+        );
     }
 }

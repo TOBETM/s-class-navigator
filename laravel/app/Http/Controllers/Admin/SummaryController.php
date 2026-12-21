@@ -9,6 +9,7 @@ use App\Models\Angkatan;
 use App\Models\EventAttendance;
 use App\Models\TrainingEvent;
 use App\Models\User;
+use App\Support\XlsxExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -95,29 +96,23 @@ class SummaryController extends Controller
     public function exportRanking(Request $request): StreamedResponse
     {
         $angkatanId = $request->integer('angkatan_id') ?: null;
-        $rows = StudentRanking::students($angkatanId);
+        $rows = StudentRanking::students($angkatanId)->map(static function (array $row): array {
+            $u = $row['user'];
 
-        $filename = 'ranking-mahasiswa-'.now()->format('Ymd-His').'.csv';
+            return [
+                $row['rank'],
+                $u->nim,
+                $u->name,
+                $u->club?->name ?? '—',
+                $u->angkatan?->name ?? '—',
+                $row['points'],
+            ];
+        });
 
-        return response()->streamDownload(function () use ($rows) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['Rank', 'NIM', 'Nama', 'Club', 'Angkatan', 'Poin']);
-
-            foreach ($rows as $row) {
-                $u = $row['user'];
-                fputcsv($out, [
-                    $row['rank'],
-                    $u->nim,
-                    $u->name,
-                    $u->club?->name ?? '—',
-                    $u->angkatan?->name ?? '—',
-                    $row['points'],
-                ]);
-            }
-
-            fclose($out);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return XlsxExport::download(
+            'ranking-mahasiswa-'.now()->format('Ymd-His').'.xlsx',
+            ['Rank', 'NIM', 'Nama', 'Club', 'Angkatan', 'Poin'],
+            $rows,
+        );
     }
 }

@@ -20,7 +20,7 @@
             </select>
             <button type="submit" class="btn">Filter</button>
         </form>
-        <a href="{{ route('admin.summary.export', ['angkatan_id' => $angkatanId]) }}" class="btn">Export CSV</a>
+        <a href="{{ route('admin.summary.export', ['angkatan_id' => $angkatanId]) }}" class="btn">Export Excel</a>
     </div>
 </div>
 
